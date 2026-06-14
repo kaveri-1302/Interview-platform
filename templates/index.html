@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Welcome - InterviewAI{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>AI-Powered Interview Preparation Platform</h1>
+    <p class="hero-subtitle">Practice mock interviews, get instant NLP-based feedback, track your progress, and close your skill gaps with personalized recommendations.</p>
+
+    <div class="hero-features">
+        <div class="feature-card">
+            <h3>🎤 Mock Interviews</h3>
+            <p>Answer role-specific questions and get scored using keyword-based NLP analysis.</p>
+        </div>
+        <div class="feature-card">
+            <h3>🧠 Performance Memory</h3>
+            <p>Your weak topics are tracked across sessions so you always know what to revise.</p>
+        </div>
+        <div class="feature-card">
+            <h3>📄 Resume Analysis</h3>
+            <p>Upload your resume to extract skills automatically.</p>
+        </div>
+        <div class="feature-card">
+            <h3>📊 Skill Gap Prediction</h3>
+            <p>Compare your skills with role requirements and get a personalized learning path.</p>
+        </div>
+    </div>
+
+    <div class="hero-cta">
+        <a href="{{ url_for('register') }}" class="btn btn-primary">Get Started</a>
+        <a href="{{ url_for('login') }}" class="btn btn-secondary">Login</a>
+    </div>
+</div>
+{% endblock %}

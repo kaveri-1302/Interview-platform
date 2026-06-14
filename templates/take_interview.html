@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+{% block title %}Mock Interview - InterviewAI{% endblock %}
+
+{% block content %}
+<div style="max-width:860px;margin:0 auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem;flex-wrap:wrap;gap:0.5rem;">
+        <div>
+            <h2 style="margin:0;">🎯 Mock Interview: {{ role }}</h2>
+            <p style="color:#6b7280;margin:0.3rem 0 0;">{{ questions|length }} questions &bull; Answer all to complete</p>
+        </div>
+        <div style="display:flex;gap:0.5rem;font-size:0.85rem;">
+            <span style="background:#dbeafe;color:#1e40af;padding:0.3rem 0.7rem;border-radius:12px;">📝 Theory</span>
+            <span style="background:#fef3c7;color:#92400e;padding:0.3rem 0.7rem;border-radius:12px;">🔘 MCQ</span>
+            <span style="background:#d1fae5;color:#065f46;padding:0.3rem 0.7rem;border-radius:12px;">💻 Coding</span>
+        </div>
+    </div>
+
+    <!-- Progress bar -->
+    <div style="background:#e5e7eb;border-radius:8px;height:6px;margin-bottom:1.5rem;">
+        <div id="progressBar" style="background:#4f46e5;height:6px;border-radius:8px;width:0%;transition:width 0.3s;"></div>
+    </div>
+
+    <form method="POST" action="{{ url_for('take_interview', session_id=session_id) }}" id="interviewForm">
+        {% for q in questions %}
+        <div class="question-card" id="qcard_{{ loop.index }}" data-index="{{ loop.index }}" data-total="{{ questions|length }}">
+
+            <!-- Question header -->
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.8rem;">
+                <h3 style="margin:0;flex:1;">
+                    {% if q.question_type == 'mcq' %}🔘
+                    {% elif q.question_type == 'coding' %}💻
+                    {% else %}📝{% endif %}
+                    Q{{ loop.index }}. {{ q.question_text }}
+                </h3>
+                <div style="display:flex;gap:0.4rem;flex-shrink:0;">
+                    <span class="badge {% if q.difficulty == 'Easy' %}badge-success{% elif q.difficulty == 'Hard' %}badge-danger{% else %}badge-warning{% endif %}">
+                        {{ q.difficulty }}
+                    </span>
+                    <span style="background:#f3f4f6;color:#374151;padding:0.25rem 0.6rem;border-radius:12px;font-size:0.8rem;font-weight:600;">
+                        {{ q.topic }}
+                    </span>
+                </div>
+            </div>
+
+            <input type="hidden" name="question_id" value="{{ q.question_id }}">
+
+            <!-- ====== MCQ ====== -->
+	    <!-- ====== MCQ ====== -->
+{% if q.question_type == 'mcq' %}
+{% set q_index = loop.index %}
+
+<div class="mcq-options">
+    <p style="color:#6b7280;font-size:0.85rem;margin-bottom:0.6rem;">
+        Select the best answer:
+    </p>
+
+    {% for opt, label in [('A', q.option_a), ('B', q.option_b), ('C', q.option_c), ('D', q.option_d)] %}
+    {% if label %}
+    <label class="mcq-label" for="mcq_{{ q.question_id }}_{{ opt }}">
+        <input type="radio"
+               name="mcq_{{ q.question_id }}"
+               id="mcq_{{ q.question_id }}_{{ opt }}"
+               value="{{ opt }}"
+               required
+               onchange="markAnswered({{ q_index }})">
+
+        <span class="mcq-letter">{{ opt }}</span>
+        <span>{{ label }}</span>
+    </label>
+    {% endif %}
+    {% endfor %}
+</div>
+
+<!-- ====== CODING ====== -->
+{% elif q.question_type == 'coding' %}
+<div>
+    <p style="color:#6b7280;font-size:0.85rem;margin-bottom:0.5rem;">
+        💡 Write your solution in the editor below. Explain your approach in comments.
+    </p>
+
+    {% if q.starter_code %}
+    <div style="background:#1e1e1e;border-radius:6px;padding:1rem;margin-bottom:0.5rem;overflow-x:auto;">
+        <pre style="color:#d4d4d4;font-family:'Courier New',monospace;font-size:0.85rem;white-space:pre-wrap;margin:0;">{{ q.starter_code }}</pre>
+    </div>
+    {% endif %}
+
+    <textarea name="answer_{{ q.question_id }}"
+              rows="10"
+              placeholder="Write your solution here..."
+              style="font-family:'Courier New',monospace;font-size:0.9rem;background:#fafafa;border:2px solid #e5e7eb;"
+              required
+              oninput="markAnswered({{ loop.index }})"></textarea>
+
+    <p style="font-size:0.78rem;color:#9ca3af;margin-top:0.3rem;">
+        💬 Tip: Even if you can't write perfect code, explain your algorithm in comments.
+    </p>
+</div>
+
+<!-- ====== THEORY ====== -->
+{% else %}
+<div>
+    <p style="color:#6b7280;font-size:0.85rem;margin-bottom:0.4rem;">
+        Explain in your own words. Mention key concepts for higher score.
+    </p>
+
+    <textarea name="answer_{{ q.question_id }}"
+              rows="5"
+              placeholder="Type your answer here..."
+              required
+              oninput="markAnswered({{ loop.index }})"></textarea>
+</div>
+{% endif %}
+
+            <!-- Answered indicator -->
+            <div class="answered-badge" id="answered_{{ loop.index }}" style="display:none;margin-top:0.5rem;">
+                <span style="color:#065f46;font-size:0.85rem;font-weight:600;">✅ Answered</span>
+            </div>
+
+        </div>
+        {% endfor %}
+
+        <!-- Submit -->
+        <div style="text-align:center;margin-top:1.5rem;">
+            <div id="submitWarning" style="background:#fef3c7;color:#92400e;padding:0.8rem;border-radius:8px;margin-bottom:1rem;display:none;font-size:0.9rem;">
+                ⚠️ Please answer all questions before submitting.
+            </div>
+            <button type="button" class="btn btn-primary" style="padding:0.9rem 3rem;font-size:1.1rem;" onclick="submitInterview()">
+                🚀 Submit All Answers
+            </button>
+        </div>
+    </form>
+</div>
+
+<style>
+.mcq-label {
+    display:flex;align-items:flex-start;gap:0.8rem;padding:0.7rem 0.9rem;
+    border:2px solid #e5e7eb;border-radius:8px;margin-bottom:0.5rem;
+    cursor:pointer;transition:all 0.15s;
+}
+.mcq-label:hover { border-color:#4f46e5;background:#f5f3ff; }
+.mcq-label input[type="radio"] { margin-top:2px;flex-shrink:0; }
+.mcq-label.selected { border-color:#4f46e5;background:#ede9fe; }
+.mcq-letter {
+    background:#4f46e5;color:#fff;border-radius:50%;width:24px;height:24px;
+    display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:700;flex-shrink:0;
+}
+</style>
+
+<script>
+const totalQuestions = {{ questions|length }};
+let answeredSet = new Set();
+
+function markAnswered(index) {
+    answeredSet.add(index);
+    document.getElementById('answered_' + index).style.display = 'block';
+    updateProgress();
+}
+
+function updateProgress() {
+    const pct = Math.round((answeredSet.size / totalQuestions) * 100);
+    document.getElementById('progressBar').style.width = pct + '%';
+}
+
+// Track MCQ radio changes
+document.querySelectorAll('input[type="radio"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        const name = this.name; // mcq_{qid}
+        document.querySelectorAll(`label:has(input[name="${name}"])`).forEach(l => l.classList.remove('selected'));
+        this.closest('label').classList.add('selected');
+    });
+});
+
+function submitInterview() {
+    const unanswered = [];
+    document.querySelectorAll('[id^="qcard_"]').forEach(card => {
+        const idx = parseInt(card.dataset.index);
+        if (!answeredSet.has(idx)) {
+            unanswered.push(idx);
+            card.style.borderLeft = '4px solid #f87171';
+        } else {
+            card.style.borderLeft = '';
+        }
+    });
+
+    if (unanswered.length > 0) {
+        document.getElementById('submitWarning').style.display = 'block';
+        document.querySelectorAll('[id^="qcard_"]')[unanswered[0] - 1].scrollIntoView({behavior:'smooth'});
+        return;
+    }
+
+    if (confirm('Submit your answers for AI evaluation?')) {
+        document.getElementById('interviewForm').submit();
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Resume Analysis - InterviewAI{% endblock %}
+
+{% block content %}
+<h2>Resume Analysis Result</h2>
+<p>File: <strong>{{ filename }}</strong></p>
+
+{% if skills %}
+<div class="dashboard-card">
+    <h3>Extracted Skills ({{ skills|length }})</h3>
+    <div class="keyword-analysis">
+        {% for skill in skills %}
+        <span class="keyword-tag matched">{{ skill }}</span>
+        {% endfor %}
+    </div>
+</div>
+{% else %}
+<p>No recognizable skills found. Try uploading a more detailed resume.</p>
+{% endif %}
+
+<div class="cta-row">
+    <a href="{{ url_for('skill_gap') }}" class="btn btn-primary">View Skill Gap Analysis</a>
+    <a href="{{ url_for('resume_upload') }}" class="btn btn-secondary">Upload Another</a>
+</div>
+{% endblock %}

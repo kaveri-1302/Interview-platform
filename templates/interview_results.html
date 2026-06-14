@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block title %}Interview Results - InterviewAI{% endblock %}
+
+{% block content %}
+<div style="max-width:860px;margin:0 auto;">
+
+    <!-- Summary Card -->
+    <div class="result-summary">
+        <div class="score-circle" style="background:{% if session.overall_score >= 80 %}#059669{% elif session.overall_score >= 60 %}#d97706{% else %}#dc2626{% endif %};">
+            <span>{{ session.overall_score|round(1) }}</span>
+            <small>/100</small>
+        </div>
+        <div>
+            <h2 style="margin:0 0 0.3rem;">Interview Complete: {{ session.role }}</h2>
+            <p style="color:#6b7280;margin:0;">
+                {% if session.overall_score >= 80 %}🏆 Excellent performance! You're well-prepared.
+                {% elif session.overall_score >= 60 %}👍 Good attempt. Review the concepts you missed.
+                {% elif session.overall_score >= 40 %}📚 Needs improvement. Focus on the weak areas below.
+                {% else %}💪 Keep studying. Review all key topics for this role.{% endif %}
+            </p>
+            <div style="margin-top:0.6rem;display:flex;gap:0.6rem;flex-wrap:wrap;">
+                <span style="background:#f3f4f6;padding:0.25rem 0.6rem;border-radius:12px;font-size:0.85rem;">
+                    📅 {{ session.started_at.strftime('%d %b %Y, %H:%M') if session.started_at else '' }}
+                </span>
+                <span style="background:#f3f4f6;padding:0.25rem 0.6rem;border-radius:12px;font-size:0.85rem;">
+                    🗂️ {{ responses|length }} Questions Answered
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <h3 style="margin:1.5rem 0 1rem;">📋 Detailed Breakdown</h3>
+
+    {% for r in responses %}
+    <div class="dashboard-card" style="border-left:4px solid {% if r.score >= 80 %}#059669{% elif r.score >= 60 %}#d97706{% else %}#dc2626{% endif %};">
+
+        <!-- Q header -->
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.6rem;">
+            <div style="flex:1;">
+                <p style="font-weight:700;margin:0;">
+                    {% if r.question_type == 'mcq' %}🔘{% elif r.question_type == 'coding' %}💻{% else %}📝{% endif %}
+                    {{ r.question_text }}
+                </p>
+                <span style="font-size:0.82rem;color:#6b7280;">{{ r.topic }}</span>
+            </div>
+            <div style="text-align:right;flex-shrink:0;">
+                <div style="font-size:1.4rem;font-weight:700;color:{% if r.score >= 80 %}#059669{% elif r.score >= 60 %}#d97706{% else %}#dc2626{% endif %};">
+                    {{ r.score|round(1) }}<span style="font-size:0.9rem;color:#6b7280;">/100</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Your answer -->
+        <div class="answer-box">
+            <strong style="font-size:0.85rem;color:#6b7280;">Your Answer:</strong>
+            <p style="margin:0.3rem 0 0;font-size:0.95rem;">{{ r.answer_text }}</p>
+        </div>
+
+        <!-- MCQ explanation -->
+        {% if r.question_type == 'mcq' and r.explanation %}
+        <div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:0.7rem;border-radius:6px;margin-top:0.5rem;font-size:0.9rem;">
+            <strong>✅ Correct Answer:</strong> {{ r.correct_option }}<br>
+            <strong>💡 Explanation:</strong> {{ r.explanation }}
+        </div>
+        {% endif %}
+
+        <!-- Coding expected output -->
+        {% if r.question_type == 'coding' and r.expected_output %}
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;padding:0.7rem;border-radius:6px;margin-top:0.5rem;">
+            <strong style="font-size:0.85rem;">Expected Output:</strong>
+            <pre style="margin:0.3rem 0 0;font-size:0.82rem;color:#374151;white-space:pre-wrap;">{{ r.expected_output }}</pre>
+        </div>
+        {% endif %}
+
+        <!-- Keyword analysis for text/coding -->
+        {% if r.question_type != 'mcq' %}
+        <div class="keyword-analysis" style="margin-top:0.6rem;">
+            {% if r.matched_list %}
+            <div class="keyword-group">
+                <strong style="font-size:0.82rem;">✅ Concepts Covered:</strong>
+                {% for kw in r.matched_list %}
+                <span class="keyword-tag matched">{{ kw }}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% if r.missing_list %}
+            <div class="keyword-group" style="margin-top:0.3rem;">
+                <strong style="font-size:0.82rem;">❌ Concepts Missed:</strong>
+                {% for kw in r.missing_list %}
+                <span class="keyword-tag missing">{{ kw }}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <p class="score-feedback" style="margin-top:0.5rem;font-style:italic;color:#4b5563;font-size:0.9rem;">
+            📌 {{ r.feedback }}
+        </p>
+    </div>
+    {% endfor %}
+
+    <!-- Actions -->
+    <div class="cta-row" style="margin-top:2rem;">
+        <a href="{{ url_for('start_interview') }}" class="btn btn-primary">🔄 Take Another Interview</a>
+        <a href="{{ url_for('skill_gap') }}" class="btn btn-secondary">📊 View Skill Gap</a>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">🏠 Dashboard</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Skill Gap Analysis - InterviewAI{% endblock %}
+
+{% block content %}
+<h2>Skill Gap Analysis: {{ role }}</h2>
+
+<div class="stats-row">
+    <div class="stat-card">
+        <h3>{{ readiness }}%</h3>
+        <p>Placement Readiness</p>
+    </div>
+    <div class="stat-card">
+        <h3>{{ user_skills|length }}</h3>
+        <p>Skills in Profile</p>
+    </div>
+    <div class="stat-card">
+        <h3>{{ gaps|selectattr('status', 'equalto', 'Missing')|list|length }}</h3>
+        <p>Missing Skills</p>
+    </div>
+</div>
+
+<div class="dashboard-card">
+    <h3>Readiness Meter</h3>
+    <div class="progress-bar">
+        <div class="progress-fill" style="width: {{ readiness }}%;">{{ readiness }}%</div>
+    </div>
+</div>
+
+<div class="dashboard-card">
+    <h3>Skill Comparison: Your Profile vs Role Requirements</h3>
+    {% if gaps %}
+    <table class="data-table">
+        <thead><tr><th>Skill</th><th>Importance</th><th>Status</th><th>Reason</th></tr></thead>
+        <tbody>
+            {% for g in gaps %}
+            <tr>
+                <td>{{ g.skill }}</td>
+                <td>{{ g.importance }}/10</td>
+                <td>
+                    {% if g.status == 'Adequate' %}
+                        <span class="badge badge-success">{{ g.status }}</span>
+                    {% elif g.status == 'Weak' %}
+                        <span class="badge badge-warning">{{ g.status }}</span>
+                    {% else %}
+                        <span class="badge badge-danger">{{ g.status }}</span>
+                    {% endif %}
+                </td>
+                <td>{{ g.reason }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No skill requirement data available for this role.</p>
+    {% endif %}
+</div>
+
+<div class="dashboard-card">
+    <h3>Personalized Learning Recommendations</h3>
+    {% if recommendations %}
+    <table class="data-table">
+        <thead><tr><th>Skill</th><th>Resource</th><th>Priority</th></tr></thead>
+        <tbody>
+            {% for rec in recommendations %}
+            <tr>
+                <td>{{ rec.skill }}</td>
+                <td><a href="{{ rec.resource_url }}" target="_blank">{{ rec.resource_title }}</a></td>
+                <td>
+                    <span class="badge badge-{{ 'danger' if rec.priority == 'High' else ('warning' if rec.priority == 'Medium' else 'success') }}">{{ rec.priority }}</span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>Great job! No major skill gaps detected.</p>
+    {% endif %}
+</div>
+
+{% if not user_skills %}
+<div class="alert alert-warning">
+    No resume skills found. <a href="{{ url_for('resume_upload') }}">Upload your resume</a> for a more accurate analysis.
+</div>
+{% endif %}
+{% endblock %}

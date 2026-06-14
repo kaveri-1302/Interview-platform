@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Start Interview - InterviewAI{% endblock %}
+
+{% block content %}
+<div class="form-card" style="max-width:600px;">
+    <h2>🎯 Start a Mock Interview</h2>
+    <p style="color:#6b7280;margin-bottom:1.5rem;">
+        Select your target role. You'll get a mix of <strong>theory questions</strong>,
+        <strong>multiple-choice questions</strong>, and <strong>coding challenges</strong>
+        tailored to that role.
+    </p>
+    <form method="POST" action="{{ url_for('start_interview') }}">
+        <div class="form-group">
+            <label for="role">🏢 Select Role</label>
+            <select id="role" name="role" required>
+                {% for r in roles %}
+                <option value="{{ r }}">{{ r }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="role-info-box" id="roleInfoBox">
+            <p id="roleDescription">Select a role to see what topics will be covered.</p>
+        </div>
+
+        <div style="background:#f0f4ff;padding:1rem;border-radius:8px;margin-bottom:1.2rem;font-size:0.9rem;">
+            <strong>📋 Interview Format:</strong>
+            <ul style="margin-top:0.5rem;padding-left:1.2rem;color:#374151;">
+                <li>4 Theory / Open-ended Questions</li>
+                <li>3 Multiple Choice Questions (MCQ)</li>
+                <li>2 Coding / Problem Solving Questions</li>
+            </ul>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">🚀 Begin Interview</button>
+    </form>
+</div>
+
+<script>
+const roleDescriptions = {
+    "Software Engineer": "Covers: Data Structures, Algorithms, OOP, Databases, System Design, OS, Networking, Python",
+    "Data Analyst": "Covers: SQL, Statistics, Pandas, Data Visualization, Excel, Machine Learning basics",
+    "Frontend Developer": "Covers: JavaScript, React, HTML/CSS, Responsive Design, REST APIs, Testing",
+    "Backend Developer": "Covers: REST API Design, Authentication (JWT/OAuth), Databases, Caching, Microservices, Docker",
+    "DevOps Engineer": "Covers: CI/CD, Docker, Kubernetes, Linux, Cloud (AWS/GCP), Terraform, Monitoring",
+    "Machine Learning Engineer": "Covers: Statistics, ML Concepts, Feature Engineering, Deep Learning, NLP, MLOps",
+    "Cybersecurity Analyst": "Covers: Networking, SQL Injection, XSS, Cryptography, Incident Response, Ethical Hacking",
+    "Product Manager": "Covers: Product Strategy, User Research, Agile/Scrum, Metrics, A/B Testing, Market Analysis",
+    "UI/UX Designer": "Covers: UX vs UI, Wireframing, Usability Testing, Design Systems, Accessibility (WCAG)",
+    "Cloud Architect": "Covers: AWS/GCP/Azure, Shared Responsibility, Microservices, Security, Disaster Recovery, Cost Optimization",
+    "QA Engineer": "Covers: Manual Testing, Automation (Selenium), Test Planning, API Testing, Performance Testing",
+    "Business Analyst": "Covers: Requirements Gathering, BPMN, BRD, User Stories, Agile, SQL"
+};
+
+document.getElementById('role').addEventListener('change', function() {
+    const desc = roleDescriptions[this.value] || 'Select a role to see topics.';
+    document.getElementById('roleDescription').textContent = desc;
+});
+// Trigger on load
+document.getElementById('role').dispatchEvent(new Event('change'));
+</script>
+
+<style>
+.role-info-box {
+    background: #eff6ff;
+    border-left: 4px solid #4f46e5;
+    padding: 0.8rem 1rem;
+    border-radius: 6px;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+    color: #1e3a8a;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Interview History - InterviewAI{% endblock %}
+
+{% block content %}
+<h2>Interview History</h2>
+
+{% if sessions %}
+<table class="data-table">
+    <thead><tr><th>#</th><th>Role</th><th>Score</th><th>Date</th><th>Action</th></tr></thead>
+    <tbody>
+        {% for s in sessions %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ s.role }}</td>
+            <td><span class="badge badge-{{ 'success' if s.overall_score >= 60 else 'danger' }}">{{ "%.1f"|format(s.overall_score) }}%</span></td>
+            <td>{{ s.started_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td><a href="{{ url_for('interview_results', session_id=s.session_id) }}">View Details</a></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No completed interviews yet. <a href="{{ url_for('start_interview') }}">Start one now</a>.</p>
+{% endif %}
+{% endblock %}

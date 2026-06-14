@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Resume Upload - InterviewAI{% endblock %}
+
+{% block content %}
+<div class="form-card">
+    <h2>Upload Your Resume</h2>
+    <p>Upload your resume (PDF, DOCX, or TXT) to automatically extract your skills for skill gap analysis.</p>
+    <form method="POST" action="{{ url_for('resume_upload') }}" enctype="multipart/form-data">
+        <div class="form-group">
+            <label for="resume_file">Resume File</label>
+            <input type="file" id="resume_file" name="resume_file" accept=".pdf,.docx,.txt" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Upload & Analyze</button>
+    </form>
+</div>
+{% endblock %}
