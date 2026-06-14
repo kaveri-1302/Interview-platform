@@ -1,11 +1,3 @@
 .env
 __pycache__/
 *.pyc
-*.pyo
-uploads/
-*.db
-venv/
-.venv/
-*.egg-info/
-dist/
-build/

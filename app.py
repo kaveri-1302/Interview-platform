@@ -3,12 +3,72 @@ from flask import Flask, render_template, request, redirect, url_for, session, f
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 from datetime import datetime
+import pandas as pd
+from openpyxl import load_workbook
 
 from db_config import get_db_connection
 from modules.nlp_evaluator import evaluate_answer, get_topic_feedback
 from modules.resume_parser import parse_resume
 from modules.skill_gap_engine import predict_skill_gaps, generate_recommendations, calculate_readiness_score
 
+def save_new_result(full_name, email, role, overall_score):
+
+    data = pd.DataFrame(
+        [[full_name, email, role, overall_score]],
+        columns=["Name", "Email", "Role", "Score"]
+    )
+
+    file = "interview_results.xlsx"
+
+    if not os.path.exists(file):
+        data.to_excel(file, index=False)
+    else:
+        with pd.ExcelWriter(
+            file,
+            mode="a",
+            engine="openpyxl",
+            if_sheet_exists="overlay"
+        ) as writer:
+
+            sheet = writer.book.active
+
+            data.to_excel(
+                writer,
+                index=False,
+                header=False,
+                startrow=sheet.max_row
+            )
+def export_all_results():
+
+    conn = get_db_connection()
+
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute("""
+        SELECT
+            u.full_name,
+            u.email,
+            s.role,
+            s.overall_score,
+            s.completed_at
+        FROM users u
+        JOIN interview_sessions s
+        ON u.user_id = s.user_id
+        WHERE s.completed_at IS NOT NULL
+        ORDER BY s.completed_at DESC
+    """)
+
+    data = cursor.fetchall()
+
+    cursor.close()
+    conn.close()
+
+    df = pd.DataFrame(data)
+
+    df.to_excel(
+        "interview_results.xlsx",
+        index=False
+    )
 app = Flask(__name__)
 app.secret_key = os.environ.get('SECRET_KEY', 'change_this_secret_key_in_production')
 
@@ -282,9 +342,13 @@ def take_interview(session_id):
             UPDATE interview_sessions
             SET overall_score = %s, completed_at = %s
             WHERE session_id = %s
-        """, (avg_score, datetime.now(), session_id))
+            """, (avg_score, datetime.now(), session_id))
 
         conn.commit()
+
+        # Export all completed interviews to Excel
+        export_all_results()
+
         cursor.close()
         conn.close()
 
